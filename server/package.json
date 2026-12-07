@@ -1,16 +1,14 @@
+
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "",
+  "description": "AI-Powered HR & Employee Management System Backend",
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon --env-file=.env index.js"
+    "dev": "nodemon --env-file=.env index.js",
+    "start": "node index.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "bcrypt": "^5.1.1",
     "cors": "^2.8.5",
