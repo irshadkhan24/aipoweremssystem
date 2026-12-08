@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useAuth } from "../context/authContext";
 import { useNavigate } from "react-router-dom";
+import { API } from "../utils/api";
+
 import {
   Eye,
   EyeOff,
@@ -30,14 +32,14 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
-        { email, password }
-      );
+      const response = await axios.post(`${API}/auth/login`, {
+        email,
+        password,
+      });
 
       if (response.data.success) {
-        login(response.data.user);
         localStorage.setItem("token", response.data.token);
+        login(response.data.user);
 
         if (response.data.user.role === "admin") {
           navigate("/admin-dashboard");

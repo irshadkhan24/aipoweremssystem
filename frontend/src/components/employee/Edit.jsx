@@ -3,6 +3,8 @@ import React, { useEffect, useState } from "react";
 import { fetchDepartments } from "../../utils/EmployeeHelper";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
+import { API } from "../../utils/api";
+
 import {
   FaUserEdit,
   FaUser,
@@ -39,7 +41,7 @@ const Edit = () => {
       try {
         const [departmentData, employeeResponse] = await Promise.all([
           fetchDepartments(),
-          axios.get(`http://localhost:5000/api/employee/${id}`, {
+          axios.get(`${API}/employee/${id}`, {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("token")}`,
             },
@@ -93,7 +95,7 @@ const Edit = () => {
 
     try {
       const response = await axios.put(
-        `http://localhost:5000/api/employee/${id}`,
+        `${API}/employee/${id}`,
         employee,
         {
           headers: {

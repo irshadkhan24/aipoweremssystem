@@ -1,4 +1,5 @@
 
+import { API } from "../../utils/api";
 import React, { useState } from "react";
 import axios from "axios";
 import { useAuth } from "../../context/authContext";
@@ -66,7 +67,7 @@ const Setting = () => {
       setLoading(true);
 
       const response = await axios.put(
-        "http://localhost:5000/api/setting/change-password",
+        `${API}/setting/change-password`,
         {
           userId: user._id,
           oldPassword: setting.oldPassword,

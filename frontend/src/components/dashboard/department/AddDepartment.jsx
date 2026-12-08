@@ -2,6 +2,8 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API } from "../../../utils/api";
+
 import {
   Building2,
   FileText,
@@ -46,7 +48,7 @@ const AddDepartment = () => {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/department/add",
+        `${API}/department/add`,
         {
           dep_name: department.dep_name.trim(),
           description: department.description.trim(),
@@ -75,8 +77,6 @@ const AddDepartment = () => {
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-
-      {/* PAGE HEADER */}
       <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm text-gray-500">
@@ -104,10 +104,7 @@ const AddDepartment = () => {
         </button>
       </div>
 
-      {/* FORM CARD */}
       <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-
-        {/* CARD HEADER */}
         <div className="flex items-center gap-4 border-b border-gray-100 bg-gradient-to-r from-blue-50 to-white px-6 py-5 sm:px-8">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/20">
             <Building2 size={23} />
@@ -123,9 +120,7 @@ const AddDepartment = () => {
           </div>
         </div>
 
-        {/* FORM BODY */}
         <form onSubmit={handleSubmit} className="p-6 sm:p-8">
-
           {error && (
             <div
               role="alert"
@@ -136,7 +131,6 @@ const AddDepartment = () => {
             </div>
           )}
 
-          {/* DEPARTMENT NAME */}
           <div className="mb-6">
             <label
               htmlFor="dep_name"
@@ -169,7 +163,6 @@ const AddDepartment = () => {
             </p>
           </div>
 
-          {/* DESCRIPTION */}
           <div className="mb-8">
             <label
               htmlFor="description"
@@ -205,7 +198,6 @@ const AddDepartment = () => {
             </div>
           </div>
 
-          {/* FOOTER ACTIONS */}
           <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:justify-end">
             <button
               type="button"
@@ -232,7 +224,6 @@ const AddDepartment = () => {
               )}
             </button>
           </div>
-
         </form>
       </div>
     </div>

@@ -1,4 +1,5 @@
 
+import { API } from "../../utils/api";
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
@@ -31,7 +32,7 @@ const View = () => {
       setError("");
 
       const response = await axios.get(
-        `http://localhost:5000/api/salary/${id}/${user.role}`,
+        `${API}/salary/${id}/${user.role}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -92,7 +93,7 @@ const View = () => {
       setDownloadingId(salary._id);
 
       const response = await axios.get(
-        `http://localhost:5000/api/salary/slip/${salary._id}`,
+       `${API}/salary/slip/${salary._id}`,
         {
           responseType: "blob",
           headers: {

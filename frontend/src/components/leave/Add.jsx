@@ -1,4 +1,5 @@
 
+import { API } from "../../utils/api";
 import React, { useState } from "react";
 import { useAuth } from "../../context/authContext";
 import { useNavigate } from "react-router-dom";
@@ -71,7 +72,7 @@ const Add = () => {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:5000/api/leave/add",
+        `${API}/leave/add`,
         leave,
         {
           headers: {

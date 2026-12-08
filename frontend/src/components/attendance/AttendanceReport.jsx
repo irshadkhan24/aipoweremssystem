@@ -4,6 +4,7 @@ import autoTable from "jspdf-autotable";
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API } from "../../utils/api";
 
 import {
   FaCalendarAlt,
@@ -22,7 +23,6 @@ import {
   FaChartBar,
 } from "react-icons/fa";
 
-const API = "http://localhost:5000/api";
 
 const getToday = () => {
   const date = new Date();

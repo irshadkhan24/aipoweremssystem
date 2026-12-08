@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import DataTable from "react-data-table-component";
 import axios from "axios";
 import { columns, DepartmentButtons } from "../../../utils/DepartmentHelper";
+import { API } from "../../../utils/api";
+
 import {
   Building2,
   Plus,
@@ -24,14 +26,11 @@ const DepartmentList = () => {
     setError("");
 
     try {
-      const response = await axios.get(
-        "http://localhost:5000/api/department",
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }
-      );
+      const response = await axios.get(`${API}/department`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
 
       if (response.data.success) {
         const data = (response.data.departments || []).map((dep, index) => ({

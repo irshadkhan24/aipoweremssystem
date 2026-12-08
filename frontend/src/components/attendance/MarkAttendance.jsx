@@ -1,4 +1,5 @@
 
+import { API } from "../../utils/api";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -10,7 +11,6 @@ import {
   FaUsers,
 } from "react-icons/fa";
 
-const API = "http://localhost:5000/api";
 
 const getToday = () => {
   const date = new Date();

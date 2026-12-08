@@ -1,4 +1,5 @@
 
+import { API } from "../../utils/api";
 import React, { useEffect, useMemo, useState } from "react";
 import DataTable from "react-data-table-component";
 import axios from "axios";
@@ -26,7 +27,7 @@ const Table = () => {
       setError("");
 
       const response = await axios.get(
-        "http://localhost:5000/api/leave",
+        `${API}/leave`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

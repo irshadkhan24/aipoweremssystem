@@ -1,4 +1,5 @@
 
+import { API } from "../../utils/api";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useAuth } from "../../context/authContext";
@@ -12,7 +13,7 @@ import {
   FaTimes,
 } from "react-icons/fa";
 
-const API_URL = "http://localhost:5000/api/notifications";
+const API_URL = `${API}/notifications`;
 
 const Navbar = () => {
   const { user, logout } = useAuth();

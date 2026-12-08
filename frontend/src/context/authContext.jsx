@@ -7,6 +7,8 @@ import React, {
   useEffect,
 } from "react";
 
+import { API } from "../utils/api";
+
 const userContext = createContext();
 
 const AuthContext = ({ children }) => {
@@ -25,14 +27,11 @@ const AuthContext = ({ children }) => {
       }
 
       try {
-        const response = await axios.get(
-          "http://localhost:5000/api/auth/verify",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await axios.get(`${API}/auth/verify`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         if (response.data.success) {
           setUser(response.data.user);
@@ -47,7 +46,6 @@ const AuthContext = ({ children }) => {
 
         setUser(null);
 
-        // Remove token only when authentication is invalid
         if (
           error.response?.status === 401 ||
           error.response?.status === 403

@@ -1,4 +1,5 @@
 
+import { API } from "./api";
 import React from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -60,7 +61,7 @@ export const columns = [
 export const fetchDepartments = async () => {
   try {
     const response = await axios.get(
-      "http://localhost:5000/api/department",
+      `${API}/department`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -89,7 +90,7 @@ export const fetchDepartments = async () => {
 export const getEmployees = async (id) => {
   try {
     const response = await axios.get(
-      `http://localhost:5000/api/employee/department/${id}`,
+      `${API}/employee/department/${id}`,
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,

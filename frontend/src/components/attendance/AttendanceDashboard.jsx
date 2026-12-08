@@ -1,4 +1,5 @@
 
+import { API } from "../../utils/api";
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -18,7 +19,6 @@ import {
   FaExclamationCircle,
 } from "react-icons/fa";
 
-const API = "http://localhost:5000/api";
 
 const statusStyles = {
   Present: "bg-green-50 text-green-700 border-green-200",

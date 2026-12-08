@@ -2,6 +2,7 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
 import {
   FaUser,
   FaIdCard,
@@ -23,7 +24,8 @@ import {
   FaFileImage,
 } from "react-icons/fa";
 
-const API = "http://localhost:5000/api";
+import { API, SERVER } from "../../utils/api";
+
 const token = () => localStorage.getItem("token");
 
 const View = () => {
@@ -34,7 +36,7 @@ const View = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Employee documents
+  // EMPLOYEE DOCUMENTS
   const [documents, setDocuments] = useState([]);
   const [documentsLoading, setDocumentsLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -51,16 +53,16 @@ const View = () => {
     Authorization: `Bearer ${token()}`,
   };
 
+  // FETCH EMPLOYEE DETAILS
   useEffect(() => {
     const fetchEmployee = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await axios.get(
-          `${API}/employee/${id}`,
-          { headers }
-        );
+        const response = await axios.get(`${API}/employee/${id}`, {
+          headers,
+        });
 
         if (response.data.success) {
           setEmployee(response.data.employee);
@@ -68,6 +70,8 @@ const View = () => {
           setError("Unable to load employee details.");
         }
       } catch (err) {
+        console.error("Employee Details Error:", err);
+
         setError(
           err.response?.data?.error ||
             "Something went wrong while loading employee details."
@@ -80,6 +84,7 @@ const View = () => {
     fetchEmployee();
   }, [id]);
 
+  // FETCH EMPLOYEE DOCUMENTS
   const fetchDocuments = async () => {
     try {
       setDocumentsLoading(true);
@@ -94,6 +99,8 @@ const View = () => {
         setDocuments(response.data.documents || []);
       }
     } catch (err) {
+      console.error("Document Fetch Error:", err);
+
       setDocumentError(
         err.response?.data?.error ||
           "Unable to load employee documents."
@@ -107,6 +114,7 @@ const View = () => {
     fetchDocuments();
   }, [id]);
 
+  // DOCUMENT FORM CHANGE
   const handleDocumentChange = (e) => {
     const { name, value, files } = e.target;
 
@@ -123,6 +131,7 @@ const View = () => {
     }
   };
 
+  // UPLOAD DOCUMENT
   const handleUpload = async (e) => {
     e.preventDefault();
 
@@ -140,8 +149,12 @@ const View = () => {
     }
 
     const formData = new FormData();
+
     formData.append("employeeId", id);
-    formData.append("documentName", documentForm.documentName.trim());
+    formData.append(
+      "documentName",
+      documentForm.documentName.trim()
+    );
     formData.append("documentType", documentForm.documentType);
     formData.append("document", documentForm.document);
 
@@ -168,11 +181,16 @@ const View = () => {
         });
 
         const fileInput = document.getElementById("employee-document");
-        if (fileInput) fileInput.value = "";
+
+        if (fileInput) {
+          fileInput.value = "";
+        }
 
         await fetchDocuments();
       }
     } catch (err) {
+      console.error("Document Upload Error:", err);
+
       setDocumentError(
         err.response?.data?.error ||
           "Document upload failed. Please try again."
@@ -182,8 +200,11 @@ const View = () => {
     }
   };
 
+  // DOWNLOAD DOCUMENT
   const handleDownload = async (documentId, fileName) => {
     try {
+      setDocumentError("");
+
       const response = await axios.get(
         `${API}/employee-documents/download/${documentId}`,
         {
@@ -196,20 +217,25 @@ const View = () => {
       const url = window.URL.createObjectURL(blob);
 
       const link = document.createElement("a");
+
       link.href = url;
       link.download = fileName || "employee-document";
+
       document.body.appendChild(link);
       link.click();
       link.remove();
 
       window.URL.revokeObjectURL(url);
     } catch (err) {
+      console.error("Document Download Error:", err);
+
       setDocumentError(
         "Unable to download document. Please try again."
       );
     }
   };
 
+  // DELETE DOCUMENT
   const handleDelete = async (documentId) => {
     const confirmed = window.confirm(
       "Are you sure you want to delete this document?"
@@ -231,6 +257,8 @@ const View = () => {
         await fetchDocuments();
       }
     } catch (err) {
+      console.error("Document Delete Error:", err);
+
       setDocumentError(
         err.response?.data?.error ||
           "Unable to delete document."
@@ -238,12 +266,15 @@ const View = () => {
     }
   };
 
+  // FORMAT DATE
   const formatDate = (date) => {
     if (!date) return "Not available";
 
     const parsedDate = new Date(date);
 
-    if (Number.isNaN(parsedDate.getTime())) return "Not available";
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Not available";
+    }
 
     return parsedDate.toLocaleDateString("en-IN", {
       day: "2-digit",
@@ -252,6 +283,7 @@ const View = () => {
     });
   };
 
+  // FORMAT SALARY
   const formatSalary = (salary) => {
     if (salary === undefined || salary === null) {
       return "Not available";
@@ -260,6 +292,7 @@ const View = () => {
     return `₹${Number(salary).toLocaleString("en-IN")}`;
   };
 
+  // DETAIL ITEM
   const DetailItem = ({ icon: Icon, label, value }) => (
     <div className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-blue-100 hover:bg-blue-50/30">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm">
@@ -267,7 +300,10 @@ const View = () => {
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs font-medium text-slate-500">{label}</p>
+        <p className="text-xs font-medium text-slate-500">
+          {label}
+        </p>
+
         <p className="mt-1 break-words text-sm font-semibold capitalize text-slate-800">
           {value || "Not available"}
         </p>
@@ -275,6 +311,7 @@ const View = () => {
     </div>
   );
 
+  // LOADING
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl animate-pulse space-y-6">
@@ -285,6 +322,7 @@ const View = () => {
     );
   }
 
+  // ERROR
   if (error || !employee) {
     return (
       <div className="mx-auto max-w-4xl rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
@@ -311,19 +349,21 @@ const View = () => {
   const user = employee.userId || {};
   const department = employee.department || {};
 
+  // PROFILE IMAGE URL
   const imageUrl = user.profileImage
-    ? `http://localhost:5000/${user.profileImage}`
+    ? `${SERVER}/${user.profileImage}`
     : null;
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
 
-      {/* Page Header */}
+      {/* PAGE HEADER */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">
             <span>Employees</span>
             <span>/</span>
+
             <span className="font-medium text-blue-600">
               Employee Profile
             </span>
@@ -347,13 +387,15 @@ const View = () => {
         </button>
       </div>
 
-      {/* Employee Profile Banner */}
+      {/* EMPLOYEE PROFILE BANNER */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="h-32 bg-gradient-to-r from-[#0B1630] via-[#173B73] to-blue-600" />
 
         <div className="px-5 pb-6 sm:px-8">
           <div className="-mt-14 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end">
+
+              {/* PROFILE IMAGE */}
               <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-slate-100 shadow-md">
                 {imageUrl ? (
                   <img
@@ -369,6 +411,7 @@ const View = () => {
                 )}
               </div>
 
+              {/* EMPLOYEE BASIC DETAILS */}
               <div className="min-w-0 pb-1 text-center sm:text-left">
                 <h2 className="break-words text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   {user.name || "Employee"}
@@ -390,6 +433,7 @@ const View = () => {
               </div>
             </div>
 
+            {/* EDIT BUTTON */}
             <button
               onClick={() =>
                 navigate(`/admin-dashboard/employees/edit/${id}`)
@@ -403,7 +447,7 @@ const View = () => {
         </div>
       </section>
 
-      {/* Personal Information */}
+      {/* PERSONAL INFORMATION */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5 sm:px-7">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
@@ -414,6 +458,7 @@ const View = () => {
             <h3 className="font-bold text-slate-900">
               Personal Information
             </h3>
+
             <p className="text-xs text-slate-500">
               Employee personal details
             </p>
@@ -422,15 +467,40 @@ const View = () => {
 
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:p-7">
           <DetailItem icon={FaUser} label="Full Name" value={user.name} />
-          <DetailItem icon={FaIdCard} label="Employee ID" value={employee.employeeId} />
-          <DetailItem icon={FaCalendarAlt} label="Date of Birth" value={formatDate(employee.dob)} />
-          <DetailItem icon={FaVenusMars} label="Gender" value={employee.gender} />
-          <DetailItem icon={FaHeart} label="Marital Status" value={employee.maritalStatus} />
-          <DetailItem icon={FaEnvelope} label="Email Address" value={user.email} />
+
+          <DetailItem
+            icon={FaIdCard}
+            label="Employee ID"
+            value={employee.employeeId}
+          />
+
+          <DetailItem
+            icon={FaCalendarAlt}
+            label="Date of Birth"
+            value={formatDate(employee.dob)}
+          />
+
+          <DetailItem
+            icon={FaVenusMars}
+            label="Gender"
+            value={employee.gender}
+          />
+
+          <DetailItem
+            icon={FaHeart}
+            label="Marital Status"
+            value={employee.maritalStatus}
+          />
+
+          <DetailItem
+            icon={FaEnvelope}
+            label="Email Address"
+            value={user.email}
+          />
         </div>
       </section>
 
-      {/* Professional Information */}
+      {/* PROFESSIONAL INFORMATION */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5 sm:px-7">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
@@ -441,6 +511,7 @@ const View = () => {
             <h3 className="font-bold text-slate-900">
               Professional Information
             </h3>
+
             <p className="text-xs text-slate-500">
               Employee job and salary details
             </p>
@@ -448,13 +519,27 @@ const View = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:p-7">
-          <DetailItem icon={FaBriefcase} label="Designation" value={employee.designation} />
-          <DetailItem icon={FaBuilding} label="Department" value={department.dep_name} />
-          <DetailItem icon={FaMoneyBillWave} label="Monthly Salary" value={formatSalary(employee.salary)} />
+          <DetailItem
+            icon={FaBriefcase}
+            label="Designation"
+            value={employee.designation}
+          />
+
+          <DetailItem
+            icon={FaBuilding}
+            label="Department"
+            value={department.dep_name}
+          />
+
+          <DetailItem
+            icon={FaMoneyBillWave}
+            label="Monthly Salary"
+            value={formatSalary(employee.salary)}
+          />
         </div>
       </section>
 
-      {/* Employee Documents */}
+      {/* EMPLOYEE DOCUMENTS */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
           <div className="flex items-center gap-3">
@@ -466,6 +551,7 @@ const View = () => {
               <h3 className="font-bold text-slate-900">
                 Employee Documents
               </h3>
+
               <p className="text-xs text-slate-500">
                 Upload and manage employee documents
               </p>
@@ -479,7 +565,7 @@ const View = () => {
 
         <div className="space-y-6 p-5 sm:p-7">
 
-          {/* Upload Form */}
+          {/* UPLOAD FORM */}
           <form
             onSubmit={handleUpload}
             className="rounded-xl border border-dashed border-blue-200 bg-blue-50/40 p-4 sm:p-5"
@@ -490,10 +576,12 @@ const View = () => {
             </h4>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-600">
                   Document Name *
                 </label>
+
                 <input
                   type="text"
                   name="documentName"
@@ -509,6 +597,7 @@ const View = () => {
                 <label className="mb-1.5 block text-xs font-semibold text-slate-600">
                   Document Type *
                 </label>
+
                 <select
                   name="documentType"
                   value={documentForm.documentType}
@@ -518,8 +607,12 @@ const View = () => {
                   <option value="Resume">Resume</option>
                   <option value="Aadhaar">Aadhaar</option>
                   <option value="PAN">PAN</option>
-                  <option value="Education Certificate">Education Certificate</option>
-                  <option value="Experience Letter">Experience Letter</option>
+                  <option value="Education Certificate">
+                    Education Certificate
+                  </option>
+                  <option value="Experience Letter">
+                    Experience Letter
+                  </option>
                   <option value="Other">Other</option>
                 </select>
               </div>
@@ -528,6 +621,7 @@ const View = () => {
                 <label className="mb-1.5 block text-xs font-semibold text-slate-600">
                   Select File * (PDF, JPG, PNG, DOCX - Max 5MB)
                 </label>
+
                 <input
                   id="employee-document"
                   type="file"
@@ -564,7 +658,7 @@ const View = () => {
             </div>
           </form>
 
-          {/* Document List */}
+          {/* DOCUMENT LIST */}
           <div>
             <h4 className="mb-4 font-semibold text-slate-800">
               Uploaded Documents
@@ -577,9 +671,11 @@ const View = () => {
             ) : documents.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center">
                 <FaFileAlt className="mx-auto text-4xl text-slate-300" />
+
                 <p className="mt-3 text-sm font-semibold text-slate-600">
                   No documents uploaded
                 </p>
+
                 <p className="mt-1 text-xs text-slate-400">
                   Upload employee documents using the form above.
                 </p>
@@ -604,9 +700,11 @@ const View = () => {
                         <p className="break-words text-sm font-semibold text-slate-800">
                           {doc.documentName}
                         </p>
+
                         <p className="mt-1 text-xs text-slate-500">
                           {doc.documentType} · {formatDate(doc.createdAt)}
                         </p>
+
                         <p className="mt-1 break-all text-xs text-slate-400">
                           {doc.fileName}
                         </p>
@@ -614,6 +712,8 @@ const View = () => {
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
+
+                      {/* DOWNLOAD */}
                       <button
                         type="button"
                         onClick={() =>
@@ -626,6 +726,7 @@ const View = () => {
                         Download
                       </button>
 
+                      {/* DELETE */}
                       <button
                         type="button"
                         onClick={() => handleDelete(doc._id)}

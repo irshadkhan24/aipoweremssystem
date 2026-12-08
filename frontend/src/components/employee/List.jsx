@@ -16,6 +16,8 @@ import {
   EmployeeButtons,
 } from "../../utils/EmployeeHelper";
 
+import { API, SERVER } from "../../utils/api";
+
 const List = () => {
   const [employees, setEmployees] = useState([]);
   const [empLoading, setEmpLoading] = useState(false);
@@ -27,14 +29,11 @@ const List = () => {
     setError("");
 
     try {
-      const response = await axios.get(
-        "http://localhost:5000/api/employee",
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }
-      );
+      const response = await axios.get(`${API}/employee`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
 
       if (response.data.success) {
         let sno = 1;
@@ -44,6 +43,7 @@ const List = () => {
           sno: sno++,
           dep_name: emp.department?.dep_name || "N/A",
           name: emp.userId?.name || "Unknown",
+
           dob: emp.dob
             ? new Date(emp.dob).toLocaleDateString("en-IN")
             : "N/A",
@@ -53,7 +53,7 @@ const List = () => {
               width={42}
               height={42}
               className="h-10 w-10 rounded-full border border-gray-200 object-cover"
-              src={`http://localhost:5000/${emp.userId.profileImage}`}
+              src={`${SERVER}/${emp.userId.profileImage}`}
               alt={emp.userId?.name || "Employee"}
             />
           ) : (
@@ -106,6 +106,7 @@ const List = () => {
         backgroundColor: "#ffffff",
       },
     },
+
     headRow: {
       style: {
         minHeight: "58px",
@@ -113,6 +114,7 @@ const List = () => {
         borderBottom: "1px solid #E5E7EB",
       },
     },
+
     headCells: {
       style: {
         color: "#64748B",
@@ -124,6 +126,7 @@ const List = () => {
         paddingRight: "18px",
       },
     },
+
     rows: {
       style: {
         minHeight: "70px",
@@ -133,17 +136,20 @@ const List = () => {
         borderBottom: "1px solid #F1F5F9",
         transition: "background-color 0.2s ease",
       },
+
       highlightOnHoverStyle: {
         backgroundColor: "#F8FAFF",
         cursor: "pointer",
       },
     },
+
     cells: {
       style: {
         paddingLeft: "18px",
         paddingRight: "18px",
       },
     },
+
     pagination: {
       style: {
         minHeight: "60px",
@@ -221,6 +227,7 @@ const List = () => {
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
+
             {/* SEARCH */}
             <div className="relative">
               <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-gray-400" />

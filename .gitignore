@@ -3,6 +3,9 @@
 node_modules/
 **/node_modules/
 
+# Private employee documents
+**/private_uploads/
+
 # Build files
 dist/
 dist-ssr/

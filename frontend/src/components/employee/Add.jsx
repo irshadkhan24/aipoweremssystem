@@ -3,6 +3,8 @@ import React, { useEffect, useState } from "react";
 import { fetchDepartments } from "../../utils/EmployeeHelper";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API } from "../../utils/api";
+
 import {
   FaUserPlus,
   FaUser,
@@ -75,7 +77,7 @@ const Add = () => {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/employee/add",
+        `${API}/employee/add`,
         formDataObj,
         {
           headers: {

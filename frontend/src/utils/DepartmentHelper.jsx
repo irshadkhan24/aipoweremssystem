@@ -3,6 +3,7 @@ import axios from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
+import { API } from "./api";
 
 export const columns = [
   {
@@ -50,7 +51,7 @@ export const DepartmentButtons = ({ Id, onDepartmentDelete }) => {
       setDeleting(true);
 
       const response = await axios.delete(
-        `http://localhost:5000/api/department/${id}`,
+        `${API}/department/${id}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

@@ -1,4 +1,5 @@
 
+import { API, SERVER } from "../../utils/api";
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -30,7 +31,7 @@ const Detail = () => {
         setError("");
 
         const response = await axios.get(
-          `http://localhost:5000/api/leave/detail/${id}`,
+          `${API}/leave/detail/${id}`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -63,7 +64,7 @@ const Detail = () => {
       setError("");
 
       const response = await axios.put(
-        `http://localhost:5000/api/leave/${leaveId}`,
+        `${API}/leave/${leaveId}`,
         { status },
         {
           headers: {
@@ -236,7 +237,7 @@ const Detail = () => {
           <div className="flex flex-col items-center justify-center rounded-2xl bg-slate-50 p-5">
             {employeeUser?.profileImage ? (
               <img
-                src={`http://localhost:5000/${employeeUser.profileImage}`}
+               src={`${SERVER}/${employeeUser.profileImage}`}
                 alt="Employee Profile"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";

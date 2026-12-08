@@ -1,4 +1,5 @@
 
+import { API } from "../../utils/api";
 import React, { useEffect, useMemo, useState } from "react";
 import { getEmployees, fetchDepartments } from "../../utils/EmployeeHelper";
 import axios from "axios";
@@ -165,7 +166,7 @@ const Add = () => {
       };
 
       const response = await axios.post(
-        "http://localhost:5000/api/salary/add",
+        `${API}/salary/add`,
         payload,
         {
           headers: {
