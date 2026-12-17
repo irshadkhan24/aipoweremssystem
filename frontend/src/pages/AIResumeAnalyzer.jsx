@@ -1,25 +1,402 @@
 
-import React from "react";
+import React, { useRef, useState } from "react";
+import {
+  FileText,
+  UploadCloud,
+  Sparkles,
+  Target,
+  Award,
+  BriefcaseBusiness,
+  X,
+  FileCheck2,
+  BrainCircuit,
+  ChartNoAxesCombined,
+  ShieldCheck,
+} from "lucide-react";
 
 const AIResumeAnalyzer = () => {
+  const fileInputRef = useRef(null);
+  const [resume, setResume] = useState(null);
+  const [jobDescription, setJobDescription] = useState("");
+
+  const handleFileChange = (file) => {
+    if (!file) return;
+
+    if (file.type !== "application/pdf") {
+      alert("Please upload a PDF file only.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File size must be less than 5 MB.");
+      return;
+    }
+
+    setResume(file);
+  };
+
+  const formatFileSize = (bytes) => {
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  };
+
+  const removeResume = () => {
+    setResume(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const analysisCards = [
+    {
+      title: "Resume Score",
+      value: "--",
+      description: "Overall resume quality",
+      icon: Award,
+      color: "text-blue-600",
+      bg: "bg-blue-50",
+    },
+    {
+      title: "Skills Match",
+      value: "--",
+      description: "Skills matching percentage",
+      icon: Target,
+      color: "text-emerald-600",
+      bg: "bg-emerald-50",
+    },
+    {
+      title: "Experience",
+      value: "--",
+      description: "Relevant experience",
+      icon: BriefcaseBusiness,
+      color: "text-violet-600",
+      bg: "bg-violet-50",
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-800">
-          AI Resume Analyzer
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Analyze resumes, evaluate candidate skills and match job descriptions using AI.
-        </p>
+    <div className="space-y-7 pb-8">
+      {/* Page Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="mb-2 flex items-center gap-2">
+            <div className="rounded-lg bg-blue-100 p-2 text-blue-700">
+              <BrainCircuit size={21} />
+            </div>
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
+              AI Powered HR Tools
+            </span>
+          </div>
+
+          <h1 className="text-2xl font-bold text-slate-800 sm:text-3xl">
+            AI Resume Analyzer
+          </h1>
+
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+            Analyze candidate resumes, evaluate professional skills and
+            identify the best candidates using AI-powered insights.
+          </p>
+        </div>
+
+        <div className="flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700">
+          <ShieldCheck size={15} />
+          HR Workspace
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-800">
-          AI Resume Analyzer
-        </h2>
-        <p className="mt-2 text-sm text-slate-500">
-          Your AI-powered resume analysis workspace will be built here.
-        </p>
+      {/* Information Banner */}
+      <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#173B72] to-[#2563A6] p-6 text-white shadow-sm sm:p-7">
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
+          <div className="max-w-xl">
+            <div className="mb-3 flex items-center gap-2 text-blue-100">
+              <Sparkles size={18} />
+              <span className="text-xs font-semibold uppercase tracking-widest">
+                Smart Recruitment Assistant
+              </span>
+            </div>
+
+            <h2 className="text-xl font-bold sm:text-2xl">
+              Find the right candidate, faster.
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-blue-100">
+              Upload a resume and provide a job description to evaluate
+              candidate qualifications, experience and skill compatibility.
+            </p>
+          </div>
+
+          <div className="hidden rounded-2xl border border-white/20 bg-white/10 p-5 md:block">
+            <BrainCircuit size={55} strokeWidth={1.3} />
+          </div>
+        </div>
+      </div>
+
+      {/* Analysis Summary */}
+      <div>
+        <div className="mb-4">
+          <h2 className="text-lg font-bold text-slate-800">
+            Analysis Overview
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Candidate analysis results will appear here.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {analysisCards.map((card) => {
+            const Icon = card.icon;
+
+            return (
+              <div
+                key={card.title}
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-slate-500">
+                      {card.title}
+                    </p>
+                    <h3 className="mt-2 text-3xl font-bold text-slate-800">
+                      {card.value}
+                    </h3>
+                  </div>
+
+                  <div className={`rounded-xl p-3 ${card.bg} ${card.color}`}>
+                    <Icon size={23} />
+                  </div>
+                </div>
+
+                <p className="mt-3 text-xs text-slate-400">
+                  {card.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Main Workspace */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+        {/* Resume Upload */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
+          <div className="mb-5 flex items-center gap-3">
+            <div className="rounded-xl bg-blue-50 p-3 text-blue-700">
+              <FileText size={22} />
+            </div>
+
+            <div>
+              <h2 className="font-bold text-slate-800">
+                Upload Candidate Resume
+              </h2>
+              <p className="text-xs text-slate-500">
+                Upload the candidate's PDF document
+              </p>
+            </div>
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,application/pdf"
+            className="hidden"
+            onChange={(e) => handleFileChange(e.target.files?.[0])}
+          />
+
+          {!resume ? (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex min-h-64 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 px-5 text-center transition hover:border-blue-400 hover:bg-blue-50"
+            >
+              <div className="mb-4 rounded-2xl bg-white p-4 text-blue-600 shadow-sm">
+                <UploadCloud size={34} />
+              </div>
+
+              <p className="font-semibold text-slate-700">
+                Click to upload resume
+              </p>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Select a PDF file from your computer
+              </p>
+
+              <span className="mt-4 rounded-lg bg-blue-100 px-3 py-1.5 text-xs font-semibold text-blue-700">
+                Browse Files
+              </span>
+
+              <p className="mt-4 text-xs text-slate-400">
+                PDF format · Maximum file size 5 MB
+              </p>
+            </button>
+          ) : (
+            <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5 text-center">
+              <div className="mb-4 rounded-2xl bg-white p-4 text-emerald-600 shadow-sm">
+                <FileCheck2 size={34} />
+              </div>
+
+              <p className="max-w-full break-all font-semibold text-slate-800">
+                {resume.name}
+              </p>
+
+              <p className="mt-2 text-xs text-slate-500">
+                {formatFileSize(resume.size)}
+              </p>
+
+              <span className="mt-3 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+                PDF Selected
+              </span>
+
+              <button
+                type="button"
+                onClick={removeResume}
+                className="mt-5 flex items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+              >
+                <X size={14} />
+                Remove Resume
+              </button>
+            </div>
+          )}
+
+          <div className="mt-5 rounded-xl bg-slate-50 p-4">
+            <div className="flex items-start gap-3">
+              <ShieldCheck
+                size={18}
+                className="mt-0.5 shrink-0 text-emerald-600"
+              />
+              <p className="text-xs leading-5 text-slate-500">
+                Candidate documents should be handled securely. Uploaded
+                files will be processed after backend integration.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Job Description */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-3">
+          <div className="mb-5 flex items-center gap-3">
+            <div className="rounded-xl bg-violet-50 p-3 text-violet-700">
+              <BriefcaseBusiness size={22} />
+            </div>
+
+            <div>
+              <h2 className="font-bold text-slate-800">
+                Job Description
+              </h2>
+              <p className="text-xs text-slate-500">
+                Add the job requirements for candidate matching
+              </p>
+            </div>
+          </div>
+
+          <label
+            htmlFor="jobDescription"
+            className="mb-2 block text-sm font-semibold text-slate-700"
+          >
+            Enter Job Description
+          </label>
+
+          <textarea
+            id="jobDescription"
+            value={jobDescription}
+            onChange={(e) => setJobDescription(e.target.value)}
+            placeholder="Example:
+
+Job Title: Full Stack Developer
+
+Required Skills:
+• React.js
+• Node.js
+• Express.js
+• MongoDB
+• JavaScript
+
+Experience: 1-3 years
+
+Responsibilities:
+• Develop and maintain web applications.
+• Build REST APIs.
+• Work with databases and frontend technologies."
+            className="min-h-64 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50"
+          />
+
+          <div className="mt-3 flex items-center justify-between">
+            <p className="text-xs text-slate-400">
+              Include skills, qualifications and experience.
+            </p>
+
+            <span className="text-xs font-medium text-slate-500">
+              {jobDescription.length} characters
+            </span>
+          </div>
+
+          <div className="mt-6">
+            <button
+              type="button"
+              disabled
+              className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-300 px-5 py-3.5 text-sm font-semibold text-slate-600 sm:w-auto sm:min-w-56"
+              title="AI analysis will be enabled after backend integration"
+            >
+              <Sparkles size={18} />
+              AI Analysis Coming Next
+            </button>
+
+            <p className="mt-2 text-xs text-slate-400">
+              AI analysis will be enabled after connecting the backend.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Report Preview */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="mb-5 flex items-center gap-3">
+          <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700">
+            <ChartNoAxesCombined size={22} />
+          </div>
+
+          <div>
+            <h2 className="font-bold text-slate-800">
+              AI Analysis Report
+            </h2>
+            <p className="text-xs text-slate-500">
+              Detailed candidate evaluation will be displayed here.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[
+            {
+              title: "Skills Assessment",
+              description:
+                "Technical skills, relevant qualifications and skill gaps.",
+            },
+            {
+              title: "Experience Evaluation",
+              description:
+                "Professional background and relevant work experience.",
+            },
+            {
+              title: "AI Recommendations",
+              description:
+                "Strengths, weaknesses and improvement suggestions.",
+            },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="rounded-xl border border-slate-100 bg-slate-50 p-5"
+            >
+              <h3 className="text-sm font-bold text-slate-700">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                {item.description}
+              </p>
+              <p className="mt-4 text-xs font-medium text-slate-400">
+                Awaiting AI analysis
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
