@@ -23,6 +23,7 @@ import Detail from "./components/leave/Detail";
 import AttendanceDashboard from "./components/attendance/AttendanceDashboard";
 import AttendanceReport from "./components/attendance/AttendanceReport";
 import MarkAttendance from "./components/attendance/MarkAttendance";
+import AIResumeAnalyzer from "./pages/AIResumeAnalyzer";
 
 
 
@@ -74,6 +75,10 @@ function App() {
             path="/admin-dashboard/attendance/mark"
             element={<MarkAttendance />}
           />
+          <Route
+  path="/admin-dashboard/ai-resume-analyzer"
+  element={<AIResumeAnalyzer />}
+/>
         </Route>
         <Route path="/employee-dashboard" element={
           <PrivateRoutes>

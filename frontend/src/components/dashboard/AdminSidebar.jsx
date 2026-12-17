@@ -11,6 +11,7 @@ import {
   FaBriefcase,
   FaChevronRight,
   FaClipboardCheck,
+  FaFileAlt,
 } from "react-icons/fa";
 
 const AdminSidebar = () => {
@@ -55,6 +56,16 @@ const AdminSidebar = () => {
           name: "Salary & Payroll",
           path: "/admin-dashboard/salary/add",
           icon: FaMoneyBillWave,
+        },
+      ],
+    },
+    {
+      title: "AI TOOLS",
+      items: [
+        {
+          name: "AI Resume Analyzer",
+          path: "/admin-dashboard/ai-resume-analyzer",
+          icon: FaFileAlt,
         },
       ],
     },
