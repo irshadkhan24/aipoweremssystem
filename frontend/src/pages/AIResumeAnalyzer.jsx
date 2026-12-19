@@ -1,5 +1,7 @@
 
 import React, { useRef, useState } from "react";
+import axios from "axios";
+
 import {
   FileText,
   UploadCloud,
@@ -14,38 +16,116 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { API } from "../utils/api";
+
 const AIResumeAnalyzer = () => {
   const fileInputRef = useRef(null);
+
   const [resume, setResume] = useState(null);
   const [jobDescription, setJobDescription] = useState("");
 
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [extractedText, setExtractedText] = useState("");
+  const [error, setError] = useState("");
+
+  // PDF File Validation
   const handleFileChange = (file) => {
     if (!file) return;
 
-    if (file.type !== "application/pdf") {
-      alert("Please upload a PDF file only.");
+    setError("");
+    setExtractedText("");
+
+    if (
+      file.type !== "application/pdf" ||
+      !file.name.toLowerCase().endsWith(".pdf")
+    ) {
+      setError("Please upload a PDF file only.");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("File size must be less than 5 MB.");
+      setError("File size must be less than 5 MB.");
       return;
     }
 
     setResume(file);
   };
 
+  // Format File Size
   const formatFileSize = (bytes) => {
     return (bytes / (1024 * 1024)).toFixed(2) + " MB";
   };
 
+  // Remove Resume
   const removeResume = () => {
     setResume(null);
+    setExtractedText("");
+    setError("");
+
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
   };
 
+  // Extract Resume Text
+  const handleAnalyze = async () => {
+    if (!resume) {
+      setError("Please upload a resume PDF.");
+      return;
+    }
+
+    if (!jobDescription.trim()) {
+      setError("Please enter a Job Description.");
+      return;
+    }
+
+    setIsAnalyzing(true);
+    setError("");
+    setExtractedText("");
+
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error(
+          "Authentication token not found. Please login again."
+        );
+      }
+
+      const formData = new FormData();
+      formData.append("resume", resume);
+
+      const response = await axios.post(
+        `${API}/resume-analysis/extract`,
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.data.success) {
+        setExtractedText(response.data.extractedText || "");
+      } else {
+        setError(
+          response.data.error || "Unable to extract resume text."
+        );
+      }
+    } catch (err) {
+      console.error("Resume Extraction Error:", err);
+
+      setError(
+        err.response?.data?.error ||
+          err.message ||
+          "Resume extraction failed. Please try again."
+      );
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  // Analysis Overview Cards
   const analysisCards = [
     {
       title: "Resume Score",
@@ -82,6 +162,7 @@ const AIResumeAnalyzer = () => {
             <div className="rounded-lg bg-blue-100 p-2 text-blue-700">
               <BrainCircuit size={21} />
             </div>
+
             <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
               AI Powered HR Tools
             </span>
@@ -109,6 +190,7 @@ const AIResumeAnalyzer = () => {
           <div className="max-w-xl">
             <div className="mb-3 flex items-center gap-2 text-blue-100">
               <Sparkles size={18} />
+
               <span className="text-xs font-semibold uppercase tracking-widest">
                 Smart Recruitment Assistant
               </span>
@@ -130,12 +212,13 @@ const AIResumeAnalyzer = () => {
         </div>
       </div>
 
-      {/* Analysis Summary */}
+      {/* Analysis Overview */}
       <div>
         <div className="mb-4">
           <h2 className="text-lg font-bold text-slate-800">
             Analysis Overview
           </h2>
+
           <p className="mt-1 text-sm text-slate-500">
             Candidate analysis results will appear here.
           </p>
@@ -155,6 +238,7 @@ const AIResumeAnalyzer = () => {
                     <p className="text-sm font-medium text-slate-500">
                       {card.title}
                     </p>
+
                     <h3 className="mt-2 text-3xl font-bold text-slate-800">
                       {card.value}
                     </h3>
@@ -187,8 +271,9 @@ const AIResumeAnalyzer = () => {
               <h2 className="font-bold text-slate-800">
                 Upload Candidate Resume
               </h2>
+
               <p className="text-xs text-slate-500">
-                Upload the candidate's PDF document
+                Upload the candidate&apos;s PDF document
               </p>
             </div>
           </div>
@@ -262,9 +347,10 @@ const AIResumeAnalyzer = () => {
                 size={18}
                 className="mt-0.5 shrink-0 text-emerald-600"
               />
+
               <p className="text-xs leading-5 text-slate-500">
-                Candidate documents should be handled securely. Uploaded
-                files will be processed after backend integration.
+                Candidate documents are processed through the secured
+                admin-only backend endpoint.
               </p>
             </div>
           </div>
@@ -281,6 +367,7 @@ const AIResumeAnalyzer = () => {
               <h2 className="font-bold text-slate-800">
                 Job Description
               </h2>
+
               <p className="text-xs text-slate-500">
                 Add the job requirements for candidate matching
               </p>
@@ -298,7 +385,7 @@ const AIResumeAnalyzer = () => {
             id="jobDescription"
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Example:
+            placeholder={`Example:
 
 Job Title: Full Stack Developer
 
@@ -314,7 +401,7 @@ Experience: 1-3 years
 Responsibilities:
 • Develop and maintain web applications.
 • Build REST APIs.
-• Work with databases and frontend technologies."
+• Work with databases and frontend technologies.`}
             className="min-h-64 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50"
           />
 
@@ -331,22 +418,57 @@ Responsibilities:
           <div className="mt-6">
             <button
               type="button"
-              disabled
-              className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-300 px-5 py-3.5 text-sm font-semibold text-slate-600 sm:w-auto sm:min-w-56"
-              title="AI analysis will be enabled after backend integration"
+              onClick={handleAnalyze}
+              disabled={!resume || isAnalyzing}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto sm:min-w-56"
             >
               <Sparkles size={18} />
-              AI Analysis Coming Next
+
+              {isAnalyzing
+                ? "Extracting Resume..."
+                : "Extract Resume Text"}
             </button>
 
             <p className="mt-2 text-xs text-slate-400">
-              AI analysis will be enabled after connecting the backend.
+              Extract the PDF text first. AI evaluation will be connected
+              after extraction is tested.
             </p>
+
+            {error && (
+              <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                {error}
+              </p>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Report Preview */}
+      {/* Extracted Resume Text */}
+      {extractedText && (
+        <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="mb-4 flex items-center gap-3">
+            <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700">
+              <FileCheck2 size={22} />
+            </div>
+
+            <div>
+              <h2 className="font-bold text-emerald-800">
+                Resume Text Extracted Successfully
+              </h2>
+
+              <p className="text-xs text-slate-500">
+                Extracted content from {resume?.name}
+              </p>
+            </div>
+          </div>
+
+          <div className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-slate-700">
+            {extractedText}
+          </div>
+        </div>
+      )}
+
+      {/* AI Analysis Report */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-5 flex items-center gap-3">
           <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700">
@@ -357,6 +479,7 @@ Responsibilities:
             <h2 className="font-bold text-slate-800">
               AI Analysis Report
             </h2>
+
             <p className="text-xs text-slate-500">
               Detailed candidate evaluation will be displayed here.
             </p>
@@ -388,9 +511,11 @@ Responsibilities:
               <h3 className="text-sm font-bold text-slate-700">
                 {item.title}
               </h3>
+
               <p className="mt-2 text-xs leading-5 text-slate-500">
                 {item.description}
               </p>
+
               <p className="mt-4 text-xs font-medium text-slate-400">
                 Awaiting AI analysis
               </p>
