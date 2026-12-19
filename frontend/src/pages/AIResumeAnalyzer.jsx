@@ -168,10 +168,12 @@ const AIResumeAnalyzer = () => {
     {
       title: "Skills Match",
       value: analysisResult
-        ? `${analysisResult.skills.length
+        ? `${analysisResult.matchingSkills.length +
+          analysisResult.missingSkills.length > 0
           ? Math.round(
             (analysisResult.matchingSkills.length /
-              analysisResult.skills.length) *
+              (analysisResult.matchingSkills.length +
+                analysisResult.missingSkills.length)) *
             100
           )
           : 0
@@ -646,6 +648,7 @@ Responsibilities:
       )}
 
 
+
       {/* AI Analysis Report */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-5 flex items-center gap-3">
@@ -657,50 +660,75 @@ Responsibilities:
             <h2 className="font-bold text-slate-800">
               AI Analysis Report
             </h2>
-
             <p className="text-xs text-slate-500">
-              Detailed candidate evaluation will be displayed here.
+              Detailed candidate evaluation and AI recommendations.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {[
-            {
-              title: "Skills Assessment",
-              description:
-                "Technical skills, relevant qualifications and skill gaps.",
-            },
-            {
-              title: "Experience Evaluation",
-              description:
-                "Professional background and relevant work experience.",
-            },
-            {
-              title: "AI Recommendations",
-              description:
-                "Strengths, weaknesses and improvement suggestions.",
-            },
-          ].map((item) => (
-            <div
-              key={item.title}
-              className="rounded-xl border border-slate-100 bg-slate-50 p-5"
-            >
+        {!analysisResult ? (
+          <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">
+            Upload a resume and run AI analysis to view the report.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+
+            {/* Skills Assessment */}
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-5">
               <h3 className="text-sm font-bold text-slate-700">
-                {item.title}
+                Skills Assessment
               </h3>
-
-              <p className="mt-2 text-xs leading-5 text-slate-500">
-                {item.description}
+              <p className="mt-2 text-xs text-slate-500">
+                {analysisResult.matchingSkills?.length || 0} matching skills and{" "}
+                {analysisResult.missingSkills?.length || 0} missing skills identified.
               </p>
+              <p className="mt-4 text-2xl font-bold text-emerald-700">
+                {analysisResult.matchingSkills?.length +
+                  analysisResult.missingSkills?.length > 0
+                  ? Math.round(
+                    (analysisResult.matchingSkills.length /
+                      (analysisResult.matchingSkills.length +
+                        analysisResult.missingSkills.length)) * 100
+                  )
+                  : 0}%
+              </p>
+              <p className="text-xs text-slate-400">Skills Match</p>
+            </div>
 
-              <p className="mt-4 text-xs font-medium text-slate-400">
-                Awaiting AI analysis
+            {/* Experience Evaluation */}
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-5">
+              <h3 className="text-sm font-bold text-slate-700">
+                Experience Evaluation
+              </h3>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                {analysisResult.experience || "No experience evaluation available."}
               </p>
             </div>
-          ))}
-        </div>
+
+            {/* AI Recommendations */}
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-5">
+              <h3 className="text-sm font-bold text-slate-700">
+                AI Recommendations
+              </h3>
+              <ul className="mt-3 space-y-2">
+                {(analysisResult.suggestions || []).length > 0 ? (
+                  analysisResult.suggestions.slice(0, 4).map((item, index) => (
+                    <li key={index} className="text-xs leading-5 text-slate-600">
+                      • {item}
+                    </li>
+                  ))
+                ) : (
+                  <li className="text-xs text-slate-400">
+                    No recommendations available.
+                  </li>
+                )}
+              </ul>
+            </div>
+
+          </div>
+        )}
       </div>
+
     </div>
   );
 };
