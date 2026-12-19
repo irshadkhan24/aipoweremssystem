@@ -4,9 +4,11 @@ import multer from "multer";
 
 import authMiddleware from "../middleware/authMiddleware.js";
 import adminOnly from "../middleware/adminMiddleware.js";
+
 import {
   extractResumeText,
   analyzeResume,
+  getResumeAnalysisHistory,
 } from "../controllers/resumeAnalysisController.js";
 
 const router = express.Router();
@@ -50,6 +52,14 @@ router.post(
   authMiddleware,
   adminOnly,
   analyzeResume
+);
+
+// Admin-only resume analysis history
+router.get(
+  "/history",
+  authMiddleware,
+  adminOnly,
+  getResumeAnalysisHistory
 );
 
 export default router;

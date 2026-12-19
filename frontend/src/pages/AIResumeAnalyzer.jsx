@@ -1,5 +1,5 @@
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
 import {
@@ -14,6 +14,9 @@ import {
   BrainCircuit,
   ChartNoAxesCombined,
   ShieldCheck,
+  History,
+  RefreshCw,
+  Eye,
 } from "lucide-react";
 
 import { API } from "../utils/api";
@@ -28,6 +31,52 @@ const AIResumeAnalyzer = () => {
   const [extractedText, setExtractedText] = useState("");
   const [analysisResult, setAnalysisResult] = useState(null);
   const [error, setError] = useState("");
+
+  const [history, setHistory] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+
+  // Fetch Resume Analysis History
+  const fetchHistory = async () => {
+    try {
+      setHistoryLoading(true);
+      setHistoryError("");
+
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Please login again.");
+      }
+
+      const response = await axios.get(
+        `${API}/resume-analysis/history`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (response.data.success) {
+        setHistory(response.data.history || []);
+      }
+    } catch (err) {
+      console.error("Resume History Error:", err);
+
+      setHistoryError(
+        err.response?.data?.error ||
+        err.message ||
+        "Unable to load resume history."
+      );
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  // Load history when page opens
+  useEffect(() => {
+    fetchHistory();
+  }, []);
 
   // PDF File Validation
   const handleFileChange = (file) => {
@@ -139,6 +188,9 @@ const AIResumeAnalyzer = () => {
       }
 
       setAnalysisResult(analysisResponse.data.analysis);
+
+      // Refresh history after successful AI analysis
+      await fetchHistory();
 
     } catch (err) {
       console.error("AI Resume Analysis Error:", err);
@@ -725,6 +777,127 @@ Responsibilities:
               </ul>
             </div>
 
+          </div>
+
+        )}
+
+      </div>
+
+      {/* Resume Analysis History */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+
+        {/* History Header */}
+        <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-blue-50 p-3 text-blue-700">
+              <History size={22} />
+            </div>
+
+            <div>
+              <h2 className="font-bold text-slate-800">
+                Resume Analysis History
+              </h2>
+              <p className="text-xs text-slate-500">
+                Previously analyzed candidate resumes.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={fetchHistory}
+            disabled={historyLoading}
+            className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            <RefreshCw
+              size={16}
+              className={historyLoading ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
+        </div>
+
+        {/* Loading */}
+        {historyLoading && (
+          <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">
+            Loading resume history...
+          </p>
+        )}
+
+        {/* Error */}
+        {!historyLoading && historyError && (
+          <p className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
+            {historyError}
+          </p>
+        )}
+
+        {/* Empty History */}
+        {!historyLoading && !historyError && history.length === 0 && (
+          <div className="rounded-xl bg-slate-50 p-8 text-center">
+            <FileText
+              size={30}
+              className="mx-auto mb-3 text-slate-400"
+            />
+            <p className="font-semibold text-slate-600">
+              No Resume Analysis History
+            </p>
+            <p className="mt-1 text-sm text-slate-400">
+              Analyzed resumes will appear here.
+            </p>
+          </div>
+        )}
+
+        {/* History List */}
+        {!historyLoading && !historyError && history.length > 0 && (
+          <div className="space-y-3">
+            {history.map((item) => (
+              <div
+                key={item._id}
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 p-4 transition hover:border-blue-200 hover:bg-blue-50/30 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-slate-800">
+                    {item.candidateName || "Unknown Candidate"}
+                  </h3>
+
+                  <p className="mt-1 break-all text-xs text-slate-500">
+                    {item.resumeFileName || "Resume PDF"}
+                  </p>
+
+                  <p className="mt-2 text-xs text-slate-400">
+                    Analyzed on:{" "}
+                    {item.createdAt
+                      ? new Date(item.createdAt).toLocaleDateString("en-IN")
+                      : "Date unavailable"}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="text-center">
+                    <p className="text-xs text-slate-400">
+                      Resume Score
+                    </p>
+                    <p className="text-xl font-bold text-blue-700">
+                      {item.resumeScore ?? "--"}
+                      <span className="text-xs text-slate-400">/100</span>
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAnalysisResult(item);
+                      setJobDescription(item.jobDescription || "");
+                      setError("");
+                    }}
+                    className="flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                  >
+                    <Eye size={15} />
+                    View Analysis
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
