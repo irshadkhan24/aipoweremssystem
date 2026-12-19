@@ -12,6 +12,7 @@ import dashboardRouter from "./routes/dashboard.js";
 import attendanceRouter from "./routes/attendance.js";
 import employeeDocumentRouter from "./routes/employeeDocument.js";
 import notificationRouter from "./routes/notification.js";
+import resumeAnalysisRouter from "./routes/resumeAnalysis.js";
 
 import connectToDatabase from "./db/db.js";
 
@@ -55,6 +56,7 @@ app.use("/api/dashboard", dashboardRouter);
 app.use("/api/attendance", attendanceRouter);
 app.use("/api/employee-documents", employeeDocumentRouter);
 app.use("/api/notifications", notificationRouter);
+app.use("/api/resume-analysis", resumeAnalysisRouter);
 
 // Start server after database connection
 const startServer = async () => {
