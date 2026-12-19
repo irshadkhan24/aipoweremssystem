@@ -121,6 +121,7 @@ const AdminSummary = () => {
 
   const [summary, setSummary] = useState(null);
   const [attendance, setAttendance] = useState([]);
+  const [resumeHistory, setResumeHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [attendanceError, setAttendanceError] = useState("");
@@ -141,14 +142,29 @@ const AdminSummary = () => {
           Authorization: `Bearer ${token}`,
         };
 
-        const [summaryResult, attendanceResult] = await Promise.allSettled([
+        const [
+          summaryResult,
+          attendanceResult,
+          resumeResult,
+        ] = await Promise.allSettled([
           axios.get(`${API}/dashboard/summary`, { headers }),
+
           axios.get(`${API}/attendance`, {
             headers,
             params: { date: getToday() },
           }),
-        ]);
 
+          axios.get(`${API}/resume-analysis/history`, { headers }),
+        ]);
+        if (resumeResult.status === "fulfilled") {
+          setResumeHistory(resumeResult.value.data.history || []);
+        } else {
+          setResumeHistory([]);
+          console.error(
+            "Resume History Error:",
+            resumeResult.reason
+          );
+        }
         if (!isMounted) return;
 
         if (summaryResult.status === "rejected") {
@@ -165,7 +181,7 @@ const AdminSummary = () => {
           setAttendance([]);
           setAttendanceError(
             attendanceResult.reason.response?.data?.error ||
-              "Today's attendance could not be loaded."
+            "Today's attendance could not be loaded."
           );
         }
       } catch (err) {
@@ -174,8 +190,8 @@ const AdminSummary = () => {
         if (isMounted) {
           setError(
             err.response?.data?.error ||
-              err.response?.data?.message ||
-              "Unable to load dashboard data. Please try again."
+            err.response?.data?.message ||
+            "Unable to load dashboard data. Please try again."
           );
         }
       } finally {
@@ -205,6 +221,21 @@ const AdminSummary = () => {
   };
 
   const leaveSummary = summary?.leaveSummary || {};
+  const totalResumes = resumeHistory.length;
+
+  const averageResumeScore =
+    totalResumes > 0
+      ? Math.round(
+        resumeHistory.reduce(
+          (total, item) => total + (Number(item.resumeScore) || 0),
+          0
+        ) / totalResumes
+      )
+      : 0;
+
+  const highScoringResumes = resumeHistory.filter(
+    (item) => Number(item.resumeScore) >= 80
+  ).length;
 
   const attendanceSummary = {
     present: attendance.filter((item) => item.status === "Present").length,
@@ -344,6 +375,58 @@ const AdminSummary = () => {
           />
         </div>
       </section>
+
+
+      {/* AI RESUME ANALYTICS */}
+      <section>
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <FaFileAlt className="text-blue-600" />
+            <h3 className="text-base font-bold text-gray-800">
+              AI Resume Analytics
+            </h3>
+          </div>
+
+          <button
+            onClick={() =>
+              navigate("/admin-dashboard/ai-resume-analyzer")
+            }
+            className="text-xs font-semibold text-blue-600 hover:text-blue-700"
+          >
+            View Resume Analyzer →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <StatCard
+            title="Total Resumes Analyzed"
+            value={totalResumes}
+            icon={FaFileAlt}
+            color="text-blue-600"
+            bg="bg-blue-50"
+            description="Saved candidate analyses"
+          />
+
+          <StatCard
+            title="Average Resume Score"
+            value={`${averageResumeScore}/100`}
+            icon={FaChartBar}
+            color="text-emerald-600"
+            bg="bg-emerald-50"
+            description="Average AI evaluation score"
+          />
+
+          <StatCard
+            title="High Scoring Resumes"
+            value={highScoringResumes}
+            icon={FaUserCheck}
+            color="text-purple-600"
+            bg="bg-purple-50"
+            description="Candidates scoring 80 or above"
+          />
+        </div>
+      </section>
+
 
       {/* TODAY'S ATTENDANCE */}
       <section>
