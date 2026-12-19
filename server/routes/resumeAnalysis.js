@@ -6,6 +6,7 @@ import authMiddleware from "../middleware/authMiddleware.js";
 import adminOnly from "../middleware/adminMiddleware.js";
 import {
   extractResumeText,
+  analyzeResume,
 } from "../controllers/resumeAnalysisController.js";
 
 const router = express.Router();
@@ -41,6 +42,14 @@ router.post(
   adminOnly,
   upload.single("resume"),
   extractResumeText
+);
+
+// Admin-only Gemini AI resume analysis
+router.post(
+  "/analyze",
+  authMiddleware,
+  adminOnly,
+  analyzeResume
 );
 
 export default router;

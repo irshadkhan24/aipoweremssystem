@@ -26,6 +26,7 @@ const AIResumeAnalyzer = () => {
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [extractedText, setExtractedText] = useState("");
+  const [analysisResult, setAnalysisResult] = useState(null);
   const [error, setError] = useState("");
 
   // PDF File Validation
@@ -68,6 +69,7 @@ const AIResumeAnalyzer = () => {
   };
 
   // Extract Resume Text
+
   const handleAnalyze = async () => {
     if (!resume) {
       setError("Please upload a resume PDF.");
@@ -82,20 +84,20 @@ const AIResumeAnalyzer = () => {
     setIsAnalyzing(true);
     setError("");
     setExtractedText("");
+    setAnalysisResult(null);
 
     try {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        throw new Error(
-          "Authentication token not found. Please login again."
-        );
+        throw new Error("Please login again. Authentication token not found.");
       }
 
+      // STEP 1: Extract PDF text
       const formData = new FormData();
       formData.append("resume", resume);
 
-      const response = await axios.post(
+      const extractResponse = await axios.post(
         `${API}/resume-analysis/extract`,
         formData,
         {
@@ -105,20 +107,46 @@ const AIResumeAnalyzer = () => {
         }
       );
 
-      if (response.data.success) {
-        setExtractedText(response.data.extractedText || "");
-      } else {
-        setError(
-          response.data.error || "Unable to extract resume text."
+      if (!extractResponse.data.success) {
+        throw new Error(
+          extractResponse.data.error || "Resume extraction failed."
         );
       }
+
+      const resumeText = extractResponse.data.extractedText;
+
+      setExtractedText(resumeText);
+
+      // STEP 2: Send extracted text to Gemini
+      const analysisResponse = await axios.post(
+        `${API}/resume-analysis/analyze`,
+        {
+          resumeText,
+          resumeFileName: resume.name,
+          jobDescription,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!analysisResponse.data.success) {
+        throw new Error(
+          analysisResponse.data.error || "AI analysis failed."
+        );
+      }
+
+      setAnalysisResult(analysisResponse.data.analysis);
+
     } catch (err) {
-      console.error("Resume Extraction Error:", err);
+      console.error("AI Resume Analysis Error:", err);
 
       setError(
         err.response?.data?.error ||
-          err.message ||
-          "Resume extraction failed. Please try again."
+        err.message ||
+        "Resume analysis failed. Please try again."
       );
     } finally {
       setIsAnalyzing(false);
@@ -129,7 +157,9 @@ const AIResumeAnalyzer = () => {
   const analysisCards = [
     {
       title: "Resume Score",
-      value: "--",
+      value: analysisResult
+        ? `${analysisResult.resumeScore}/100`
+        : "--",
       description: "Overall resume quality",
       icon: Award,
       color: "text-blue-600",
@@ -137,22 +167,30 @@ const AIResumeAnalyzer = () => {
     },
     {
       title: "Skills Match",
-      value: "--",
-      description: "Skills matching percentage",
+      value: analysisResult
+        ? `${analysisResult.skills.length
+          ? Math.round(
+            (analysisResult.matchingSkills.length /
+              analysisResult.skills.length) *
+            100
+          )
+          : 0
+        }%`
+        : "--",
+      description: "Matching skills percentage",
       icon: Target,
       color: "text-emerald-600",
       bg: "bg-emerald-50",
     },
     {
       title: "Experience",
-      value: "--",
+      value: analysisResult ? "Evaluated" : "--",
       description: "Relevant experience",
       icon: BriefcaseBusiness,
       color: "text-violet-600",
       bg: "bg-violet-50",
     },
   ];
-
   return (
     <div className="space-y-7 pb-8">
       {/* Page Header */}
@@ -425,13 +463,12 @@ Responsibilities:
               <Sparkles size={18} />
 
               {isAnalyzing
-                ? "Extracting Resume..."
-                : "Extract Resume Text"}
+                ? "Analyzing Resume..."
+                : "Analyze Resume with AI"}
             </button>
 
             <p className="mt-2 text-xs text-slate-400">
-              Extract the PDF text first. AI evaluation will be connected
-              after extraction is tested.
+              Extract resume content and generate an AI-powered candidate evaluation.
             </p>
 
             {error && (
@@ -467,6 +504,147 @@ Responsibilities:
           </div>
         </div>
       )}
+
+
+      {/* Gemini AI Analysis Results */}
+      {analysisResult && (
+        <div className="space-y-6">
+
+          {/* Candidate Score */}
+          <div className="rounded-2xl border border-blue-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-xl font-bold text-slate-800">
+                  {analysisResult.candidateName}
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  AI Resume Evaluation Completed
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-blue-50 px-6 py-4 text-center">
+                <p className="text-xs font-semibold text-blue-600">
+                  RESUME SCORE
+                </p>
+                <p className="mt-1 text-4xl font-bold text-blue-700">
+                  {analysisResult.resumeScore}
+                  <span className="text-lg">/100</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Skills */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <h3 className="mb-4 font-bold text-slate-800">
+                Matching Skills
+              </h3>
+
+              <div className="flex flex-wrap gap-2">
+                {analysisResult.matchingSkills.map((skill, index) => (
+                  <span
+                    key={index}
+                    className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700"
+                  >
+                    {skill}
+                  </span>
+                ))}
+                {analysisResult.matchingSkills.length === 0 && (
+                  <p className="text-sm text-slate-400">No matching skills found.</p>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <h3 className="mb-4 font-bold text-slate-800">
+                Missing Skills
+              </h3>
+
+              <div className="flex flex-wrap gap-2">
+                {analysisResult.missingSkills.map((skill, index) => (
+                  <span
+                    key={index}
+                    className="rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700"
+                  >
+                    {skill}
+                  </span>
+                ))}
+                {analysisResult.missingSkills.length === 0 && (
+                  <p className="text-sm text-slate-400">No missing skills identified.</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Experience and Education */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <h3 className="mb-3 font-bold text-slate-800">
+                Experience Evaluation
+              </h3>
+              <p className="text-sm leading-7 text-slate-600">
+                {analysisResult.experience}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <h3 className="mb-3 font-bold text-slate-800">
+                Education
+              </h3>
+              <ul className="list-inside list-disc space-y-2 text-sm text-slate-600">
+                {analysisResult.education.map((item, index) => (
+                  <li key={index}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Strengths, Weaknesses and Suggestions */}
+          {[
+            {
+              title: "Strengths",
+              items: analysisResult.strengths,
+              color: "text-emerald-700",
+              bg: "bg-emerald-50",
+            },
+            {
+              title: "Weaknesses",
+              items: analysisResult.weaknesses,
+              color: "text-red-700",
+              bg: "bg-red-50",
+            },
+            {
+              title: "Improvement Suggestions",
+              items: analysisResult.suggestions,
+              color: "text-blue-700",
+              bg: "bg-blue-50",
+            },
+          ].map((section) => (
+            <div
+              key={section.title}
+              className="rounded-2xl border border-slate-200 bg-white p-5"
+            >
+              <h3 className={`mb-4 font-bold ${section.color}`}>
+                {section.title}
+              </h3>
+
+              <ul className="space-y-3">
+                {section.items.map((item, index) => (
+                  <li
+                    key={index}
+                    className={`rounded-lg p-3 text-sm leading-6 text-slate-700 ${section.bg}`}
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+
 
       {/* AI Analysis Report */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
